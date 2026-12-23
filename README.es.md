@@ -37,6 +37,7 @@
 - Recuerda el último filtro que usaste entre sesiones.
 - Con ElvUI cargado, el desplegable pasa a la esquina inferior izquierda de la ventana.
 - Traducido a los principales idiomas del cliente.
+- **Solo lo que puedo usar**: esconde lo que el vendedor muestra en rojo para tu personaje.
 
 ## Uso
 

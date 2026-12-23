@@ -10,6 +10,7 @@ local L = addonTable.L or {}
 addonTable.L = L
 
 L["ALL"] = "All"
+L["Usable"] = "Only what I can use"
 L["Armors"] = "Armor"
 L["Weapons"] = "Weapons"
 L["Types"] = "Types"

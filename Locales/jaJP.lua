@@ -8,6 +8,7 @@ if locale ~= "jaJP" then return end
 local L = addonTable.L
 
 L["ALL"] = "すべて"
+L["Usable"] = "自分が使えるものだけ"
 L["Armors"] = "防具"
 L["Weapons"] = "武器"
 L["Types"] = "種類"

@@ -8,6 +8,7 @@ if locale ~= "csCZ" then return end
 local L = addonTable.L
 
 L["ALL"] = "Vše"
+L["Usable"] = "Jen to, co mohu použít"
 L["Armors"] = "Zbroj"
 L["Weapons"] = "Zbraně"
 L["Types"] = "Typy"

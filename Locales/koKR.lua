@@ -8,6 +8,7 @@ if locale ~= "koKR" then return end
 local L = addonTable.L
 
 L["ALL"] = "모두"
+L["Usable"] = "내가 사용할 수 있는 것만"
 L["Armors"] = "방어구"
 L["Weapons"] = "무기"
 L["Types"] = "종류"

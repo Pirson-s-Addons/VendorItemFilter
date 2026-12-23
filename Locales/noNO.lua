@@ -8,6 +8,7 @@ if locale ~= "noNO" then return end
 local L = addonTable.L
 
 L["ALL"] = "Alle"
+L["Usable"] = "Bare det jeg kan bruke"
 L["Armors"] = "Rustning"
 L["Weapons"] = "Våpen"
 L["Types"] = "Typer"

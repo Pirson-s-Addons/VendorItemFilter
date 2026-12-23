@@ -8,6 +8,7 @@ if locale ~= "thTH" then return end
 local L = addonTable.L
 
 L["ALL"] = "ทั้งหมด"
+L["Usable"] = "เฉพาะที่ฉันใช้ได้"
 L["Armors"] = "เกราะ"
 L["Weapons"] = "อาวุธ"
 L["Types"] = "ประเภท"

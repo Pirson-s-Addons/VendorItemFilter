@@ -8,6 +8,7 @@ if locale ~= "trTR" then return end
 local L = addonTable.L
 
 L["ALL"] = "Tümü"
+L["Usable"] = "Yalnızca kullanabildiklerim"
 L["Armors"] = "Zırh"
 L["Weapons"] = "Silahlar"
 L["Types"] = "Türler"

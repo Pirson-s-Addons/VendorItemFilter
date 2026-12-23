@@ -8,6 +8,7 @@ if locale ~= "svSE" then return end
 local L = addonTable.L
 
 L["ALL"] = "Alla"
+L["Usable"] = "Bara det jag kan använda"
 L["Armors"] = "Rustning"
 L["Weapons"] = "Vapen"
 L["Types"] = "Typer"

@@ -8,6 +8,7 @@ if locale ~= "itIT" then return end
 local L = addonTable.L
 
 L["ALL"] = "Tutti"
+L["Usable"] = "Solo ciò che posso usare"
 L["Armors"] = "Armature"
 L["Weapons"] = "Armi"
 L["Types"] = "Tipi"

@@ -37,6 +37,7 @@
 - Remembers the last filter you used between sessions.
 - Moves the dropdown to the bottom-left of the window when ElvUI is loaded.
 - Translated to the main client languages.
+- **Only what I can use**: hides what the vendor shows in red for your character.
 
 ## Usage
 

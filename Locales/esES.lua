@@ -8,6 +8,7 @@ if locale ~= "esES" and locale ~= "esMX" then return end
 local L = addonTable.L
 
 L["ALL"] = "Todos"
+L["Usable"] = "Solo lo que puedo usar"
 L["Armors"] = "Armadura"
 L["Weapons"] = "Armas"
 L["Types"] = "Tipos"

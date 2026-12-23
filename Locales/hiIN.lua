@@ -8,6 +8,7 @@ if locale ~= "hiIN" then return end
 local L = addonTable.L
 
 L["ALL"] = "सभी"
+L["Usable"] = "केवल वही जो मैं इस्तेमाल कर सकूँ"
 L["Armors"] = "कवच"
 L["Weapons"] = "हथियार"
 L["Types"] = "प्रकार"

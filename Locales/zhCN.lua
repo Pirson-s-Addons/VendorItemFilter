@@ -8,6 +8,7 @@ if locale ~= "zhCN" then return end
 local L = addonTable.L
 
 L["ALL"] = "全部"
+L["Usable"] = "仅显示我能使用的"
 L["Armors"] = "护甲"
 L["Weapons"] = "武器"
 L["Types"] = "类型"

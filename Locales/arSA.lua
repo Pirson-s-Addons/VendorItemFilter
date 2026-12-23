@@ -8,6 +8,7 @@ if locale ~= "arSA" then return end
 local L = addonTable.L
 
 L["ALL"] = "الكل"
+L["Usable"] = "ما يمكنني استخدامه فقط"
 L["Armors"] = "الدروع"
 L["Weapons"] = "الأسلحة"
 L["Types"] = "الأنواع"

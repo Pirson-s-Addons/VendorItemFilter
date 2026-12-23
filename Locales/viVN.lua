@@ -8,6 +8,7 @@ if locale ~= "viVN" then return end
 local L = addonTable.L
 
 L["ALL"] = "Tất cả"
+L["Usable"] = "Chỉ những gì tôi dùng được"
 L["Armors"] = "Giáp"
 L["Weapons"] = "Vũ khí"
 L["Types"] = "Loại"

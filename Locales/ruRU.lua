@@ -8,6 +8,7 @@ if locale ~= "ruRU" then return end
 local L = addonTable.L
 
 L["ALL"] = "Все"
+L["Usable"] = "Только то, что я могу использовать"
 L["Armors"] = "Броня"
 L["Weapons"] = "Оружие"
 L["Types"] = "Типы"

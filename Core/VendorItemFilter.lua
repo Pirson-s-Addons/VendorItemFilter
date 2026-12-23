@@ -6,6 +6,7 @@ local L = addonTable.L
 -- Retail 11+ y Forever ya no traen los globales antiguos; MoP Classic 5.5 trae
 -- las dos formas. Se usa la de C_* si existe.
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 local IsAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
 
 local function SaveFilter(filterKey)
@@ -19,11 +20,18 @@ local function LoadFilter()
 end
 
 -- CATEGORÍAS ARMADURA
+-- subclass: el tipo real del objeto (classID / subclassID), igual en todos los idiomas
+local CLASS_WEAPON, CLASS_ARMOR = 2, 4
 VendorItemFilter.ArmorSlots = {
-    Cloth   = { text=L.Cloth,   slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
-    Leather = { text=L.Leather, slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
-    Mail    = { text=L.Mail,    slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
-    Plate   = { text=L.Plate,   slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
+    Cloth   = { subclass=1, text=L.Cloth,   slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
+    Leather = { subclass=2, text=L.Leather, slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
+    Mail    = { subclass=3, text=L.Mail,    slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
+    Plate   = { subclass=4, text=L.Plate,   slots={"HEAD","SHOULDER","CHEST","WAIST","LEGS","FEET","WRIST","HANDS"} },
+}
+
+local SlotEquipLoc = {
+    HEAD={"INVTYPE_HEAD"}, SHOULDER={"INVTYPE_SHOULDER"}, CHEST={"INVTYPE_CHEST","INVTYPE_ROBE"}, WAIST={"INVTYPE_WAIST"},
+    LEGS={"INVTYPE_LEGS"}, FEET={"INVTYPE_FEET"}, WRIST={"INVTYPE_WRIST"}, HANDS={"INVTYPE_HAND"},
 }
 
 local ArmorSlotText = {
@@ -54,7 +62,7 @@ VendorItemFilter.WeaponCategories = {
             Generic  = { text=L.OneHanded,   equipLoc={"INVTYPE_WEAPON"} },
             MainHand = { text=L.MainHand,    equipLoc={"INVTYPE_WEAPONMAINHAND"} },
             OffHand  = { text=L.OffHand,     equipLoc={"INVTYPE_WEAPONOFFHAND"} },
-            Fist     = { text=L.FistWeapons, equipLoc={"INVTYPE_WEAPON"} },
+            Fist     = { text=L.FistWeapons, subclass=13, equipLoc={"INVTYPE_WEAPON","INVTYPE_WEAPONMAINHAND","INVTYPE_WEAPONOFFHAND"} },
             Shield   = { text=L.Shield,      equipLoc={"INVTYPE_SHIELD"} },
         }
     },
@@ -77,27 +85,43 @@ VendorItemFilter.WeaponCategories = {
     Other = {
         text = L.OtherWeapons,
         subs = {
-            Fishing = { text=L.FishingPoles, equipLoc={"INVTYPE_FISHINGPOLE"} },
+            Fishing = { text=L.FishingPoles, subclass=20, equipLoc={"INVTYPE_2HWEAPON"} },
         }
     }
 }
 
 -- FUNCIONES DE FILTRO
-local function ShouldShowItem(link)
-    if not link or VendorItemFilter.currentFilter=="ALL" then return true end
-    local _, _, _, _, _, itemType, itemSubType, _, itemEquipLoc = GetItemInfo(link)
-    if not itemEquipLoc then return true end -- sin cachear todavia: no ocultar
+-- Lo que el vendedor pinta en rojo (clase, nivel o habilidad) no se puede usar
+local function IsUsable(index)
+    if C_MerchantFrame and C_MerchantFrame.GetItemInfo then
+        local info = C_MerchantFrame.GetItemInfo(index)
+        return not info or info.isUsable
+    end
+    return (select(7, GetMerchantItemInfo(index)))
+end
+
+local function IsWeapon(sub, equipLoc, classID, subclassID)
+    return tContains(sub.equipLoc,equipLoc)
+        and (not sub.subclass or (classID==CLASS_WEAPON and subclassID==sub.subclass))
+end
+
+local function ShouldShowItem(link, index)
+    if not link then return true end
+    if VendorItemFilterDB and VendorItemFilterDB.usable and not IsUsable(index) then return false end
+    if VendorItemFilter.currentFilter=="ALL" then return true end
+    local _, _, _, itemEquipLoc, _, classID, subclassID = GetItemInfoInstant(link)
+    if not itemEquipLoc then return true end
     local f = VendorItemFilter.currentFilter
 
     if f:find("_") then
         local typ, slot = f:match("^(%a+)_(%a+)$")
         if typ and slot and VendorItemFilter.ArmorSlots[typ] then
-            return itemSubType==VendorItemFilter.ArmorSlots[typ].text
-                   and (itemEquipLoc:upper()=="INVTYPE_"..slot:upper())
+            return classID==CLASS_ARMOR and subclassID==VendorItemFilter.ArmorSlots[typ].subclass
+                   and tContains(SlotEquipLoc[slot:upper()] or {},itemEquipLoc)
         end
     end
     for typ,data in pairs(VendorItemFilter.ArmorSlots) do
-        if f==typ then return itemSubType==data.text end
+        if f==typ then return classID==CLASS_ARMOR and subclassID==data.subclass end
     end
     for cat,v in pairs(VendorItemFilter.ArmorJewelry) do
         if f==cat then return itemEquipLoc==v.equipLoc[1] end
@@ -105,9 +129,9 @@ local function ShouldShowItem(link)
     for cat,v in pairs(VendorItemFilter.ArmorOther) do
         if f==cat then
             if v.isHeirloom then
+                -- "Reliquia" es la calidad 7 en espanol y la ranura de idolos y totems en ingles
                 local _, _, quality = GetItemInfo(link)
-                if not quality then return false end
-                return quality == 7
+                return quality == 7 or itemEquipLoc=="INVTYPE_RELIC"
             end
             if type(v.equipLoc)=="table" then
                 return tContains(v.equipLoc,itemEquipLoc)
@@ -121,12 +145,12 @@ local function ShouldShowItem(link)
     for mainCat,data in pairs(VendorItemFilter.WeaponCategories) do
         if f==mainCat then
             for _,sub in pairs(data.subs) do
-                if tContains(sub.equipLoc,itemEquipLoc) then return true end
+                if IsWeapon(sub,itemEquipLoc,classID,subclassID) then return true end
             end
             return false
         elseif data.subs and data.subs[f] then
             local sub = data.subs[f]
-            if tContains(sub.equipLoc,itemEquipLoc) then return true end
+            if IsWeapon(sub,itemEquipLoc,classID,subclassID) then return true end
             return false
         end
     end
@@ -141,7 +165,7 @@ function VendorItemFilter:ApplyFilter()
         local itemButton=_G["MerchantItem"..i]
         if index<=numItems then
             local link = GetMerchantItemLink(index)
-            if link and not ShouldShowItem(link) then
+            if link and not ShouldShowItem(link, index) then
                 itemButton:Hide()
             else
                 itemButton:Show()
@@ -208,6 +232,15 @@ function VendorItemFilter:InitDropdown()
         if level==1 then
             info.text,info.value,info.func=L.ALL,"ALL",OnClick
             UIDropDownMenu_AddButton(info,level)
+
+            local uinfo=UIDropDownMenu_CreateInfo()
+            uinfo.text,uinfo.isNotRadio,uinfo.keepShownOnClick=L.Usable,true,true
+            uinfo.checked=VendorItemFilterDB.usable
+            uinfo.func=function()
+                VendorItemFilterDB.usable = not VendorItemFilterDB.usable
+                VendorItemFilter:ApplyFilter()
+            end
+            UIDropDownMenu_AddButton(uinfo,level)
 
             info.text,info.hasArrow,info.menuList,info.notCheckable=L.Armors,true,"ARMOR",true
             UIDropDownMenu_AddButton(info,level)
@@ -306,6 +339,7 @@ local f=CreateFrame("Frame")
 f:RegisterEvent("MERCHANT_SHOW")
 f:SetScript("OnEvent", function(self,event)
     if event=="MERCHANT_SHOW" then
+        VendorItemFilterDB = VendorItemFilterDB or {}
         CreateDropdown()
         VendorItemFilter:InitDropdown()
         local lastFilter = LoadFilter()
